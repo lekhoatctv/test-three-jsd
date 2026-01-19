@@ -49,10 +49,16 @@ const pointLight = new THREE.PointLight(0xffffff, 0.5)
 pointLight.position.set(-5, 5, -5)
 scene.add(pointLight)
 
-// Thêm sàn
+// Thêm sàn với texture domixi
+const textureLoader = new THREE.TextureLoader()
+const domixiTexture = textureLoader.load('/models/domixi-1.jpg')
+domixiTexture.wrapS = THREE.RepeatWrapping
+domixiTexture.wrapT = THREE.RepeatWrapping
+domixiTexture.repeat.set(2, 2)
+
 const floorGeometry = new THREE.PlaneGeometry(10, 10)
 const floorMaterial = new THREE.MeshStandardMaterial({
-  color: 0xcccccc,
+  map: domixiTexture,
   roughness: 0.8,
   metalness: 0.2
 })
@@ -74,6 +80,52 @@ pcModel.castShadow = true
 pcModel.receiveShadow = true
 pcModel.name = 'pc'
 scene.add(pcModel)
+
+// Tạo màn hình với hình domixi cho con chó nhìn
+const monitorGroup = new THREE.Group()
+
+// Khung màn hình
+const monitorFrameGeometry = new THREE.BoxGeometry(0.9, 0.6, 0.05)
+const monitorFrameMaterial = new THREE.MeshStandardMaterial({
+  color: 0x1a1a1a,
+  metalness: 0.7,
+  roughness: 0.3
+})
+const monitorFrame = new THREE.Mesh(monitorFrameGeometry, monitorFrameMaterial)
+monitorFrame.castShadow = true
+monitorFrame.receiveShadow = true
+monitorGroup.add(monitorFrame)
+
+// Màn hình với texture domixi
+const screenGeometry = new THREE.PlaneGeometry(0.8, 0.5)
+const domixiScreenTexture = textureLoader.load('/models/domixi-1.jpg')
+const screenMaterial = new THREE.MeshStandardMaterial({
+  map: domixiScreenTexture,
+  emissive: 0xffffff,
+  emissiveIntensity: 0.3,
+  emissiveMap: domixiScreenTexture
+})
+const screen = new THREE.Mesh(screenGeometry, screenMaterial)
+screen.position.z = 0.026
+monitorGroup.add(screen)
+
+// Chân đế màn hình
+const standGeometry = new THREE.CylinderGeometry(0.08, 0.12, 0.15, 16)
+const standMaterial = new THREE.MeshStandardMaterial({
+  color: 0x2c3e50,
+  metalness: 0.6,
+  roughness: 0.4
+})
+const stand = new THREE.Mesh(standGeometry, standMaterial)
+stand.position.y = -0.375
+stand.castShadow = true
+monitorGroup.add(stand)
+
+// Đặt màn hình ở vị trí con chó có thể nhìn thấy
+monitorGroup.position.set(-1.2, 0.85, 0.5)
+monitorGroup.rotation.y = Math.PI * 0.25 // Xoay một chút để hướng về phía con chó
+monitorGroup.name = 'monitor'
+scene.add(monitorGroup)
 
 // Tạo bàn
 const tableTopGeometry = new THREE.BoxGeometry(1.5, 0.1, 1)
@@ -334,41 +386,39 @@ function showInfo(type) {
 
   if (type === 'dog') {
     content.innerHTML = `
-      <h2>Thông Tin Pet</h2>
-      <p><strong>Giống:</strong> Golden Retriever</p>
-      <p><strong>Tuổi:</strong> 3 năm</p>
-      <p><strong>Tên:</strong> Lucky</p>
-      <p><strong>Màu lông:</strong> Vàng kim</p>
-      <p><strong>Cân nặng:</strong> 30 kg</p>
-      <p><strong>Tính cách:</strong> Thân thiện, năng động</p>
-      <p><strong>Sở thích:</strong> Chơi đùa, chạy bộ</p>
-      <p><strong>Chế độ ăn:</strong> Thức ăn chuyên dụng cho chó</p>
-      <p><strong>Sức khỏe:</strong> Tốt, tiêm phòng đầy đủ</p>
-      <p><strong>Đặc điểm:</strong> Thông minh, dễ huấn luyện</p>
+      <h2>Thông Tin Con Chó</h2>
+      <p><strong>Giống:</strong> Chó Tày</p>
+      <p><strong>Chủ nhân:</strong> Ộ i i bị lộ bikini</p>
+      <p><strong>Địa chỉ:</strong> 120 Ang Liễn</p>
+      <p><strong>Đặc điểm:</strong> Có nốt ruồi trên mặt</p>
+      <p><strong>Sở trường:</strong> Móc ví</p>
+      <p><strong>Bạn thân:</strong> Ram bộ</p>
+      <p><strong>Sở thích:</strong> Thích nghe nhạc "Độ ta không độ tày"</p>
+      <p><strong>Chế độ ăn:</strong> Được nuôi bằng kem Mixue và bã mía đè tem khô gà loại 1</p>
+      <p><strong>Đặc quyền:</strong> Thi thoảng còn được uống trà từ tay</p>
+      <p><strong>Sứ mệnh:</strong> Canh chừng ngôi mộ kim châm, trên đó cỏ mọc xum xuê vì một tương lai cao bằng bộ PC</p>
     `
   } else if (type === 'pc') {
     content.innerHTML = `
-      <h2>Thông Tin Máy Tính</h2>
-      <p><strong>CPU:</strong> Intel Core i7-12700K</p>
-      <p><strong>RAM:</strong> 32GB DDR5</p>
-      <p><strong>GPU:</strong> NVIDIA RTX 4070</p>
-      <p><strong>SSD:</strong> 1TB NVMe Gen4</p>
-      <p><strong>Nguồn:</strong> 750W 80+ Gold</p>
-      <p><strong>Case:</strong> Mid Tower ATX với RGB</p>
-      <p><strong>Công dụng:</strong> Gaming, đồ họa, lập trình</p>
-      <p><strong>Hệ điều hành:</strong> Windows 11 Pro</p>
+      <h2>Thông Tin Bộ PC</h2>
+      <p><strong>Nơi lắp ráp:</strong> Xưởng 120 Ang Liễn</p>
+      <p><strong>Tọa lạc tại:</strong> Raumania</p>
+      <p><strong>Giá trị:</strong> 36 triệu VNĐ</p>
+      <p><strong>Nguồn năng lượng:</strong> Chạy bằng năng lượng rau má</p>
+      <p><strong>Sức mạnh:</strong> Sức mạnh của 12 đôi dép</p>
+      <p><strong>Đặc biệt:</strong> Là mục tiêu phấn đấu của con chó canh mộ</p>
     `
   } else if (type === 'rauma') {
     content.innerHTML = `
-      <h2>Thông Tin Món Ăn</h2>
-      <p><strong>Tên món:</strong> Rau má</p>
-      <p><strong>Loại:</strong> Thức uống giải khát</p>
-      <p><strong>Thành phần:</strong> Rau má tươi, đường, đá</p>
-      <p><strong>Nguồn gốc:</strong> Việt Nam</p>
-      <p><strong>Giá trị dinh dưỡng:</strong> Giàu vitamin C, kali</p>
-      <p><strong>Công dụng:</strong> Giải nhiệt, thanh lọc cơ thể</p>
-      <p><strong>Hương vị:</strong> Thanh mát, dễ uống</p>
-      <p><strong>Calo:</strong> Khoảng 50-70 kcal/cốc</p>
+      <h2>Thông Tin Tô Rau Má</h2>
+      <p><strong>Món ăn:</strong> Rau má ở Hoa Thanh Quế</p>
+      <p><strong>Công ty sản xuất:</strong> Hoa Kì Food</p>
+      <p><strong>Cách sản xuất:</strong> Phá đường tàu</p>
+      <p><strong>Chăm sóc bằng:</strong> Shisa</p>
+      <p><strong>Người chăm sóc:</strong> Tá Senu aka Khả Seni</p>
+      <p><strong>Giá trị dinh dưỡng:</strong> Chứa đủ năng lượng để chạy 1 bộ PC trong 36h</p>
+      <p><strong>Hương vị:</strong> Thanh Hóa mảnh đất anh hùng</p>
+      <p><strong>Đặc biệt:</strong> 12 đôi dép mất cùng 1 đêm</p>
     `
   }
 
